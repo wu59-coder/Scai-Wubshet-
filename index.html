@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ElderCompanion | Family & Caregiver Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+        }
+
+        .auth-container, .onboarding-container, .app-container, .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .auth-box, .onboarding-box {
+            background: white;
+            border-radius: 2rem;
+            padding: 2.5rem;
+            max-width: 500px;
+            margin: 4rem auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .auth-box h2, .onboarding-box h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #1e293b;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .toggle-auth {
+            text-align: center;
+            margin-top: 1rem;
+            color: #2a5298;
+            cursor: pointer;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .role-btn {
+            flex: 1;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .role-btn.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            padding: 0.5rem 1.2rem;
+            width: auto;
+        }
+
+        .dashboard-nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 1rem;
+        }
+
+        .nav-tab {
+            padding: 0.8rem 1.5rem;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 0.8rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .nav-tab.active {
+            background: #2a5298;
+            color: white;
+        }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #1e293b;
+            border-left: 4px solid #2a5298;
+            padding-left: 0.8rem;
+        }
+
+        .voice-chat-area {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .voice-status {
+            background: #f1f5f9;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-message-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .mic-main-btn {
+            width: 120px;
+            height: 120px;
+            border-radius: 60px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            font-size: 1.2rem;
+            margin: 0 auto 1rem auto;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .mic-main-btn.recording {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .vital-card {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 1rem;
+            text-align: center;
+        }
+
+        .vital-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .alert-banner {
+            background: #fee2e2;
+            border-left: 4px solid #dc2626;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .notification-item {
+            background: #f8fafc;
+            border-left: 4px solid #dc2626;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border-radius: 0.8rem;
+        }
+
+        .notification-item.read {
+            border-left-color: #94a3b8;
+            opacity: 0.7;
+        }
+
+        .threshold-control {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 0.8rem;
+        }
+
+        .threshold-control input {
+            width: 80px;
+            display: inline-block;
+            margin: 0 0.5rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-online { background: #10b981; color: white; }
+        .status-warning { background: #f59e0b; color: white; }
+        .status-emergency { background: #dc2626; color: white; }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .grid-main {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-nav {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="authPage">
+    <div class="auth-box">
+        <h2>ElderCompanion</h2>
+        <div class="role-selector">
+            <button id="roleElderBtn" class="role-btn active">Elder</button>
+            <button id="roleCaregiverBtn" class="role-btn">Caregiver</button>
+            <button id="RoleFamilyBtn" class="role-btn">Family</button>
+        </div>
+        <div id="loginForm">
+            <input type="email" id="loginEmail" placeholder="Email address" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button id="loginBtn">Sign In</button>
+            <div class="toggle-auth" id="showSignup">Create a new account</div>
+        </div>
+        <div id="signupForm" class="hidden">
+            <input type="text" id="signupName" placeholder="Full Name" required>
+            <input type="email" id="signupEmail" placeholder="Email address" required>
+            <input type="password" id="signupPassword" placeholder="Password" required>
+            <input type="text" id="signupElderCode" placeholder="Elder Connection Code (if invited, otherwise leave blank)">
+            <button id="signupBtn">Create Account</button>
+            <div class="toggle-auth" id="showLogin">Already have an account? Sign In</div>
+        </div>
+    </div>
+</div>
+
+<div id="onboardingPage" class="hidden">
+    <div class="onboarding-box">
+        <h2>Create Elder Profile</h2>
+        <input type="text" id="elderName" placeholder="Elder's full name" required>
+        <input type="number" id="elderAge" placeholder="Age" required>
+        <input type="text" id="connectionCode" placeholder="Family Connection Code (share this with family)" readonly>
+        <div class="threshold-control">
+            <label>Health Alert Thresholds:</label><br>
+            <label>Heart Rate Max: <input type="number" id="hrMax" value="100"> bpm</label><br>
+            <label>Heart Rate Min: <input type="number" id="hrMin" value="55"> bpm</label><br>
+            <label>BP Systolic Max: <input type="number" id="bpMax" value="150"> mmHg</label>
+        </div>
+        <button id="completeOnboarding">Complete Setup</button>
+    </div>
+</div>
+
+<div id="elderDashboard" class="hidden">
+    <div class="dashboard-container">
+        <div class="header">
+            <div>
+                <h2>ElderCompanion</h2>
+                <div id="elderDisplay" style="font-size: 0.9rem; color: #666;"></div>
+            </div>
+            <div class="user-info">
+                <span id="userEmailDisplay"></span>
+                <button id="logoutBtnMain" class="logout-btn">Sign Out</button>
+            </div>
+        </div>
+
+        <div class="dashboard-nav">
+            <button class="nav-tab active" data-tab="chat">Voice Assistant</button>
+            <button class="nav-tab" data-tab="health">Health Stats</button>
+            <button class="nav-tab" data-tab="routine">Daily Routine</button>
+            <button class="nav-tab" data-tab="alerts">My Alerts</button>
+        </div>
+
+        <div id="chatTab" class="tab-content">
+            <div class="card">
+                <h3>Voice Assistant</h3>
+                <div class="voice-chat-area">
+                    <div class="voice-status">
+                        <div id="aiSpeechText" class="ai-message-text">Tap the microphone to start talking</div>
+                        <div id="listeningStatus" class="listening-indicator"></div>
+                    </div>
+                    <button id="voiceMainBtn" class="mic-main-btn">Tap to Talk</button>
+                    <div class="conversation-log" style="background:#f8fafc; border-radius:1rem; padding:1rem; max-height:200px; overflow-y:auto; text-align:left;">
+                        <div style="font-weight:600; margin-bottom:0.5rem;">Conversation History</div>
+                        <div id="conversationLog"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="healthTab" class="tab-content hidden">
+            <div class="card">
+                <h3>Health Monitoring</h3>
+                <div class="vitals-grid">
+                    <div class="vital-card">
+                        <div>Heart Rate</div>
+                        <div class="vital-value" id="hrValue">72</div>
+                        <div>bpm</div>
+                    </div>
+                    <div class="vital-card">
+                        <div>Blood Pressure</div>
+                        <div class="vital-value" id="bpValue">118/76</div>
+                        <div>mmHg</div>
+                    </div>
+                    <div class="vital-card">
+                        <div>Steps Today</div>
+                        <div class="vital-value" id="stepsValue">2840</div>
+                        <div>steps</div>
+                    </div>
+                </div>
+                <div id="healthAlerts"></div>
+                <div style="margin-top: 1rem;">
+                    <button id="manualEmergencyBtn" style="background: #dc2626;">Send Emergency Alert</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Wellness Status</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div>Emotional Wellbeing Score</div>
+                        <div style="font-size: 2rem; font-weight: 700;" id="wellnessScore">82</div>
+                    </div>
+                    <div id="wellnessMessage" style="flex: 1; margin-left: 1rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="routineTab" class="tab-content hidden">
+            <div class="card">
+                <h3>Daily Routine</h3>
+                <ul class="routine-list" id="routineList" style="list-style:none;"></ul>
+            </div>
+        </div>
+
+        <div id="alertsTab" class="tab-content hidden">
+            <div class="card">
+                <h3>My Alert History</h3>
+                <div id="elderAlertHistory"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="caregiverDashboard" class="hidden">
+    <div class="dashboard-container">
+        <div class="header">
+            <h2>Caregiver Portal</h2>
+            <button id="logoutBtnCaregiver" class="logout-btn">Sign Out</button>
+        </div>
+        <div class="grid-main">
+            <div class="card">
+                <h3>Elder Status Overview</h3>
+                <div id="caregiverElderInfo"></div>
+                <div class="vitals-grid" style="margin-top:1rem;">
+                    <div class="vital-card">
+                        <div>Current Heart Rate</div>
+                        <div class="vital-value" id="caregiverHR">--</div>
+                    </div>
+                    <div class="vital-card">
+                        <div>Blood Pressure</div>
+                        <div class="vital-value" id="caregiverBP">--</div>
+                    </div>
+                    <div class="vital-card">
+                        <div>Wellness Score</div>
+                        <div class="vital-value" id="caregiverWellness">--</div>
+                    </div>
+                </div>
+                <div id="caregiverStatusBadge" style="margin-top:1rem;"></div>
+            </div>
+            <div class="card">
+                <h3>Emergency Notifications</h3>
+                <div id="caregiverNotifications"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="familyDashboard" class="hidden">
+    <div class="dashboard-container">
+        <div class="header">
+            <h2>Family Portal</h2>
+            <button id="logoutBtnFamily" class="logout-btn">Sign Out</button>
+        </div>
+        <div class="grid-main">
+            <div class="card">
+                <h3>Elder Health Summary</h3>
+                <div id="familyElderInfo"></div>
+                <div class="vitals-grid" style="margin-top:1rem;">
+                    <div class="vital-card">
+                        <div>Heart Rate</div>
+                        <div class="vital-value" id="familyHR">--</div>
+                    </div>
+                    <div class="vital-card">
+                        <div>Blood Pressure</div>
+                        <div class="vital-value" id="familyBP">--</div>
+                    </div>
+                    <div class="vital-card">
+                        <div>Wellness Score</div>
+                        <div class="vital-value" id="familyWellness">--</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Family Alerts & Updates</h3>
+                <div id="familyNotifications"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let appData = {
+        elders: JSON.parse(localStorage.getItem('elders') || '{}'),
+        users: JSON.parse(localStorage.getItem('users') || '[]'),
+        alerts: JSON.parse(localStorage.getItem('alerts') || '[]'),
+        currentUser: null,
+        currentElderId: null,
+        vitals: { hr: 72, bpSys: 118, bpDia: 76, steps: 2840 },
+        wellnessScore: 82,
+        thresholds: { hrMax: 100, hrMin: 55, bpMax: 150 },
+        alertFlags: { highHR: false, lowHR: false, highBP: false }
+    };
+
+    let recognition = null;
+    let isListening = false;
+    let healthInterval = null;
+
+    if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+    }
+
+    function generateConnectionCode() {
+        return Math.random().toString(36).substring(2, 10).toUpperCase();
+    }
+
+    function saveAllData() {
+        localStorage.setItem('elders', JSON.stringify(appData.elders));
+        localStorage.setItem('users', JSON.stringify(appData.users));
+        localStorage.setItem('alerts', JSON.stringify(appData.alerts));
+    }
+
+    function addAlert(recipientId, recipientType, title, message, type) {
+        let alert = {
+            id: Date.now(),
+            recipientId: recipientId,
+            recipientType: recipientType,
+            title: title,
+            message: message,
+            type: type,
+            timestamp: new Date().toISOString(),
+            read: false,
+            elderId: appData.currentElderId
+        };
+        appData.alerts.unshift(alert);
+        saveAllData();
+        return alert;
+    }
+
+    async function sendEmailAlert(recipientEmail, title, message) {
+        try {
+            await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    access_key: 'd5e3c2b1-a1b2-4c3d-8e9f-1a2b3c4d5e6f',
+                    subject: 'ElderCompanion Alert: ' + title,
+                    from_name: 'ElderCompanion Alert System',
+                    to: recipientEmail,
+                    message: message + '\n\nTime: ' + new Date().toLocaleString()
+                })
+            });
+        } catch(e) {}
+    }
+
+    function checkHealthAndSendAlerts() {
+        let alerts = [];
+        let elder = appData.elders[appData.currentElderId];
+        if (!elder) return;
+
+        if (appData.vitals.hr >= appData.thresholds.hrMax && !appData.alertFlags.highHR) {
+            appData.alertFlags.highHR = true;
+            let msg = `Heart rate reached ${appData.vitals.hr} bpm (threshold: ${appData.thresholds.hrMax} bpm)`;
+            addAlert('caregiver', 'caregiver', 'High Heart Rate Alert', msg, 'emergency');
+            addAlert('family', 'family', 'High Heart Rate Alert', msg, 'warning');
+            sendEmailAlert(elder.caregiverEmail, 'High Heart Rate', msg);
+            if (elder.familyEmails) {
+                elder.familyEmails.forEach(email => sendEmailAlert(email, 'Health Alert', msg));
+            }
+        } else if (appData.vitals.hr < appData.thresholds.hrMax) {
+            appData.alertFlags.highHR = false;
+        }
+
+        if (appData.vitals.hr <= appData.thresholds.hrMin && !appData.alertFlags.lowHR) {
+            appData.alertFlags.lowHR = true;
+            let msg = `Heart rate dropped to ${appData.vitals.hr} bpm (threshold: ${appData.thresholds.hrMin} bpm)`;
+            addAlert('caregiver', 'caregiver', 'Low Heart Rate Alert', msg, 'emergency');
+            addAlert('family', 'family', 'Low Heart Rate Alert', msg, 'warning');
+            sendEmailAlert(elder.caregiverEmail, 'Low Heart Rate', msg);
+        } else if (appData.vitals.hr > appData.thresholds.hrMin) {
+            appData.alertFlags.lowHR = false;
+        }
+
+        if (appData.vitals.bpSys >= appData.thresholds.bpMax && !appData.alertFlags.highBP) {
+            appData.alertFlags.highBP = true;
+            let msg = `Blood pressure elevated to ${appData.vitals.bpSys}/${appData.vitals.bpDia} mmHg (threshold: ${appData.thresholds.bpMax} mmHg)`;
+            addAlert('caregiver', 'caregiver', 'High Blood Pressure Alert', msg, 'emergency');
+            addAlert('family', 'family', 'High Blood Pressure Alert', msg, 'warning');
+            sendEmailAlert(elder.caregiverEmail, 'High Blood Pressure', msg);
+        } else if (appData.vitals.bpSys < appData.thresholds.bpMax) {
+            appData.alertFlags.highBP = false;
+        }
+
+        return alerts;
+    }
+
+    function startHealthSimulation() {
+        if (healthInterval) clearInterval(healthInterval);
+        healthInterval = setInterval(() => {
+            let hrChange = Math.floor(Math.random() * 13) - 4;
+            let newHr = appData.vitals.hr + hrChange;
+            if (newHr >= 45 && newHr <= 125) appData.vitals.hr = newHr;
+            
+            let bpChange = Math.floor(Math.random() * 11) - 3;
+            let newBpSys = appData.vitals.bpSys + bpChange;
+            if (newBpSys >= 90 && newBpSys <= 175) {
+                appData.vitals.bpSys = newBpSys;
+                appData.vitals.bpDia = Math.min(110, Math.max(50, appData.vitals.bpDia + Math.floor(bpChange / 2)));
+            }
+            
+            appData.vitals.steps += Math.floor(Math.random() * 40);
+            if (appData.vitals.steps > 14000) appData.vitals.steps = 14000;
+            
+            checkHealthAndSendAlerts();
+            updateElderUI();
+            updateCaregiverUI();
+            updateFamilyUI();
+        }, 12000);
+    }
+
+    function updateElderUI() {
+        document.getElementById('hrValue').innerText = appData.vitals.hr;
+        document.getElementById('bpValue').innerText = appData.vitals.bpSys + '/' + appData.vitals.bpDia;
+        document.getElementById('stepsValue').innerText = appData.vitals.steps;
+        document.getElementById('wellnessScore').innerText = appData.wellnessScore;
+        
+        let healthDiv = document.getElementById('healthAlerts');
+        if (appData.vitals.hr >= appData.thresholds.hrMax || appData.vitals.hr <= appData.thresholds.hrMin || appData.vitals.bpSys >= appData.thresholds.bpMax) {
+            healthDiv.innerHTML = '<div class="alert-banner">Warning: Health parameters outside normal range. Caregiver has been notified.</div>';
+        } else {
+            healthDiv.innerHTML = '<div class="alert-banner" style="background:#e6f7e6; border-left-color:#10b981;">All vitals within normal ranges</div>';
+        }
+        
+        let alertHistory = document.getElementById('elderAlertHistory');
+        if (alertHistory) {
+            let userAlerts = appData.alerts.filter(a => a.recipientType === 'elder' && a.recipientId === appData.currentUser?.email);
+            alertHistory.innerHTML = userAlerts.length === 0 ? '<div>No alerts yet</div>' : 
+                userAlerts.slice(0, 10).map(a => `<div class="notification-item">${new Date(a.timestamp).toLocaleString()}<br><strong>${a.title}</strong><br>${a.message}</div>`).join('');
+        }
+    }
+
+    function updateCaregiverUI() {
+        let elder = appData.elders[appData.currentElderId];
+        if (!elder) return;
+        document.getElementById('caregiverElderInfo').innerHTML = `<strong>${elder.name}</strong>, Age ${elder.age}<br>Connection Code: ${elder.connectionCode}`;
+        document.getElementById('caregiverHR').innerText = appData.vitals.hr;
+        document.getElementById('caregiverBP').innerText = appData.vitals.bpSys + '/' + appData.vitals.bpDia;
+        document.getElementById('caregiverWellness').innerText = appData.wellnessScore;
+        
+        let status = '';
+        if (appData.vitals.hr >= appData.thresholds.hrMax || appData.vitals.hr <= appData.thresholds.hrMin || appData.vitals.bpSys >= appData.thresholds.bpMax) {
+            status = '<span class="status-badge status-emergency">Emergency Attention Needed</span>';
+        } else if (appData.wellnessScore < 50) {
+            status = '<span class="status-badge status-warning">Wellness Declining</span>';
+        } else {
+            status = '<span class="status-badge status-online">Stable</span>';
+        }
+        document.getElementById('caregiverStatusBadge').innerHTML = status;
+        
+        let caregiverAlerts = appData.alerts.filter(a => a.recipientType === 'caregiver');
+        let notificationsDiv = document.getElementById('caregiverNotifications');
+        notificationsDiv.innerHTML = caregiverAlerts.length === 0 ? '<div>No active alerts</div>' :
+            caregiverAlerts.slice(0, 10).map(a => `<div class="notification-item ${a.read ? 'read' : ''}">
+                <strong>${a.title}</strong><br>${a.message}<br><small>${new Date(a.timestamp).toLocaleString()}</small>
+            </div>`).join('');
+    }
+
+    function updateFamilyUI() {
+        let elder = appData.elders[appData.currentElderId];
+        if (!elder) return;
+        document.getElementById('familyElderInfo').innerHTML = `<strong>${elder.name}</strong>, Age ${elder.age}`;
+        document.getElementById('familyHR').innerText = appData.vitals.hr;
+        document.getElementById('familyBP').innerText = appData.vitals.bpSys + '/' + appData.vitals.bpDia;
+        document.getElementById('familyWellness').innerText = appData.wellnessScore;
+        
+        let familyAlerts = appData.alerts.filter(a => a.recipientType === 'family');
+        let notificationsDiv = document.getElementById('familyNotifications');
+        notificationsDiv.innerHTML = familyAlerts.length === 0 ? '<div>No recent alerts</div>' :
+            familyAlerts.slice(0, 10).map(a => `<div class="notification-item ${a.read ? 'read' : ''}">
+                <strong>${a.title}</strong><br>${a.message}<br><small>${new Date(a.timestamp).toLocaleString()}</small>
+            </div>`).join('');
+    }
+
+    function setupVoiceInterface() {
+        if (!recognition) return;
+        document.getElementById('voiceMainBtn')?.addEventListener('click', () => {
+            if (isListening) recognition.stop();
+            else startVoiceRecognition();
+        });
+    }
+
+    function startVoiceRecognition() {
+        if (!recognition) return;
+        recognition.onstart = () => {
+            isListening = true;
+            document.getElementById('voiceMainBtn')?.classList.add('recording');
+            document.getElementById('listeningStatus').innerHTML = "Listening...";
+        };
+        recognition.onend = () => {
+            isListening = false;
+            document.getElementById('voiceMainBtn')?.classList.remove('recording');
+        };
+        recognition.onresult = (event) => {
+            let transcript = event.results[0][0].transcript;
+            processUserSpeech(transcript);
+        };
+        recognition.start();
+    }
+
+    function processUserSpeech(text) {
+        addToConversationLog('user', text);
+        let lower = text.toLowerCase();
+        let negative = ['not good', 'bad', 'sad', 'lonely', 'pain', 'hurt', 'unwell'];
+        if (negative.some(w => lower.includes(w))) {
+            appData.wellnessScore = Math.max(20, appData.wellnessScore - 8);
+            addAlert('caregiver', 'caregiver', 'Emotional Distress Alert', `The elder expressed: "${text}"`, 'warning');
+            addAlert('family', 'family', 'Emotional Wellness Update', `Wellness score decreased. Please check in.`, 'info');
+            let response = "I am sorry you are feeling this way. I have notified your caregiver to check on you.";
+            addToConversationLog('ai', response);
+            speakResponse(response);
+        } else if (lower.includes('good') || lower.includes('happy')) {
+            appData.wellnessScore = Math.min(100, appData.wellnessScore + 3);
+            let response = "I am glad to hear that. Would you like to do something relaxing?";
+            addToConversationLog('ai', response);
+            speakResponse(response);
+        } else {
+            let response = "Thank you for sharing. Is there anything I can help you with?";
+            addToConversationLog('ai', response);
+            speakResponse(response);
+        }
+        updateElderUI();
+        updateCaregiverUI();
+        updateFamilyUI();
+    }
+
+    function speakResponse(text) {
+        document.getElementById('aiSpeechText').innerHTML = text;
+        let utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+        utterance.onend = () => {
+            document.getElementById('aiSpeechText').innerHTML = "Tap the microphone to start talking";
+            document.getElementById('listeningStatus').innerHTML = "";
+        };
+    }
+
+    function addToConversationLog(sender, text) {
+        let logDiv = document.getElementById('conversationLog');
+        if (!logDiv) return;
+        let entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.style.padding = '0.3rem 0';
+        entry.style.borderBottom = '1px solid #e2e8f0';
+        entry.innerHTML = `<strong>${sender === 'user' ? 'You' : 'AI'}:</strong> ${text}`;
+        logDiv.appendChild(entry);
+        logDiv.scrollTop = logDiv.scrollHeight;
+        while (logDiv.children.length > 15) logDiv.removeChild(logDiv.firstChild);
+    }
+
+    document.getElementById('showSignup')?.addEventListener('click', () => {
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('signupForm').classList.remove('hidden');
+    });
+    document.getElementById('showLogin')?.addEventListener('click', () => {
+        document.getElementById('signupForm').classList.add('hidden');
+        document.getElementById('loginForm').classList.remove('hidden');
+    });
+
+    document.getElementById('loginBtn')?.addEventListener('click', () => {
+        let email = document.getElementById('loginEmail').value;
+        let password = document.getElementById('loginPassword').value;
+        let user = appData.users.find(u => u.email === email && u.password === password);
+        if (user) {
+            appData.currentUser = user;
+            if (user.role === 'elder' && !user.profileCompleted) {
+                document.getElementById('connectionCode').value = generateConnectionCode();
+                document.getElementById('onboardingPage').classList.remove('hidden');
+                document.getElementById('authPage').classList.add('hidden');
+            } else if (user.role === 'elder' && user.profileCompleted) {
+                appData.currentElderId = user.elderId;
+                appData.thresholds = user.thresholds;
+                loadElderData(user.elderId);
+                document.getElementById('elderDashboard').classList.remove('hidden');
+                document.getElementById('authPage').classList.add('hidden');
+                startHealthSimulation();
+            } else if (user.role === 'caregiver') {
+                appData.currentElderId = user.assignedElderId;
+                document.getElementById('caregiverDashboard').classList.remove('hidden');
+                document.getElementById('authPage').classList.add('hidden');
+                updateCaregiverUI();
+                setInterval(() => updateCaregiverUI(), 5000);
+            } else if (user.role === 'family') {
+                appData.currentElderId = user.assignedElderId;
+                document.getElementById('familyDashboard').classList.remove('hidden');
+                document.getElementById('authPage').classList.add('hidden');
+                updateFamilyUI();
+                setInterval(() => updateFamilyUI(), 5000);
+            }
+        } else alert('Invalid credentials');
+    });
+
+    document.getElementById('signupBtn')?.addEventListener('click', () => {
+        let name = document.getElementById('signupName').value;
+        let email = document.getElementById('signupEmail').value;
+        let password = document.getElementById('signupPassword').value;
+        let elderCode = document.getElementById('signupElderCode').value;
+        let role = document.querySelector('.role-btn.active')?.innerText.toLowerCase() || 'elder';
+        
+        if (appData.users.find(u => u.email === email)) { alert('Email exists'); return; }
+        
+        if (role === 'elder') {
+            let newUser = { email, password, name, role: 'elder', profileCompleted: false };
+            appData.users.push(newUser);
+            appData.currentUser = newUser;
+            saveAllData();
+            document.getElementById('connectionCode').value = generateConnectionCode();
+            document.getElementById('onboardingPage').classList.remove('hidden');
+            document.getElementById('authPage').classList.add('hidden');
+        } else if (role === 'caregiver' && elderCode) {
+            let elder = Object.values(appData.elders).find(e => e.connectionCode === elderCode);
+            if (elder) {
+                let newUser = { email, password, name, role: 'caregiver', assignedElderId: elder.id };
+                appData.users.push(newUser);
+                saveAllData();
+                alert('Account created! You can now log in.');
+            } else alert('Invalid connection code');
+        } else if (role === 'family' && elderCode) {
+            let elder = Object.values(appData.elders).find(e => e.connectionCode === elderCode);
+            if (elder) {
+                if (!elder.familyEmails) elder.familyEmails = [];
+                elder.familyEmails.push(email);
+                let newUser = { email, password, name, role: 'family', assignedElderId: elder.id };
+                appData.users.push(newUser);
+                appData.elders[elder.id] = elder;
+                saveAllData();
+                alert('Account created! You can now log in.');
+            } else alert('Invalid connection code');
+        } else {
+            alert('Please enter the connection code provided by the elder');
+        }
+    });
+
+    document.getElementById('completeOnboarding')?.addEventListener('click', () => {
+        let name = document.getElementById('elderName').value;
+        let age = document.getElementById('elderAge').value;
+        let connectionCode = document.getElementById('connectionCode').value;
+        let hrMax = parseInt(document.getElementById('hrMax').value);
+        let hrMin = parseInt(document.getElementById('hrMin').value);
+        let bpMax = parseInt(document.getElementById('bpMax').value);
+        
+        let elderId = Date.now().toString();
+        let elder = { id: elderId, name, age, connectionCode, caregiverEmail: appData.currentUser.email, familyEmails: [], thresholds: { hrMax, hrMin, bpMax } };
+        appData.elders[elderId] = elder;
+        appData.currentUser.profileCompleted = true;
+        appData.currentUser.elderId = elderId;
+        appData.currentUser.thresholds = elder.thresholds;
+        appData.currentElderId = elderId;
+        appData.thresholds = elder.thresholds;
+        saveAllData();
+        document.getElementById('elderDashboard').classList.remove('hidden');
+        document.getElementById('onboardingPage').classList.add('hidden');
+        startHealthSimulation();
+        updateElderUI();
+        setupVoiceInterface();
+    });
+
+    document.getElementById('logoutBtnMain')?.addEventListener('click', () => { if (healthInterval) clearInterval(healthInterval); location.reload(); });
+    document.getElementById('logoutBtnCaregiver')?.addEventListener('click', () => location.reload());
+    document.getElementById('logoutBtnFamily')?.addEventListener('click', () => location.reload());
+    document.getElementById('manualEmergencyBtn')?.addEventListener('click', () => {
+        addAlert('caregiver', 'caregiver', 'Manual Emergency Alert', 'Emergency button was pressed by the elder', 'emergency');
+        addAlert('family', 'family', 'Emergency Alert', 'The elder has requested immediate assistance', 'emergency');
+        alert('Emergency alert sent to caregiver and family');
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+            document.getElementById(tab.dataset.tab + 'Tab').classList.remove('hidden');
+        });
+    });
+
+    document.getElementById('roleElderBtn')?.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('roleElderBtn').classList.add('active');
+        document.getElementById('signupElderCode').classList.add('hidden');
+    });
+    document.getElementById('roleCaregiverBtn')?.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('roleCaregiverBtn').classList.add('active');
+        document.getElementById('signupElderCode').classList.remove('hidden');
+    });
+    document.getElementById('RoleFamilyBtn')?.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('RoleFamilyBtn').classList.add('active');
+        document.getElementById('signupElderCode').classList.remove('hidden');
+    });
+    document.getElementById('signupElderCode')?.classList.add('hidden');
+</script>
+</body>
+</html>
